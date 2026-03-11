@@ -1,3 +1,4 @@
+const appBody = document.getElementById('app-body');
 const goalInput = document.getElementById('goal-input');
 const goalDisplay = document.getElementById('goal-display');
 const timeDisplay = document.getElementById('time-display');
@@ -6,9 +7,12 @@ const resetBtn = document.getElementById('reset-btn');
 const toggleText = document.getElementById('toggle-text');
 const playIcon = document.getElementById('play-icon');
 const pauseIcon = document.getElementById('pause-icon');
+const customTimeInput = document.getElementById('custom-time-input');
+const presetTimeSelect = document.getElementById('preset-time-select');
+const setTimeBtn = document.getElementById('set-time-btn');
 
 // Timer State
-const POMODORO_TIME_SEC = 25 * 60;
+let POMODORO_TIME_SEC = 25 * 60;
 let timeRemaining = POMODORO_TIME_SEC;
 let timerInterval = null;
 let isRunning = false;
@@ -47,6 +51,7 @@ function startTimer() {
     if (isRunning) return;
     
     isRunning = true;
+    appBody.classList.replace('bg-slate-900', 'bg-emerald-900');
     toggleText.textContent = 'Pause';
     playIcon.classList.add('hidden');
     pauseIcon.classList.remove('hidden');
@@ -68,6 +73,7 @@ function pauseTimer() {
     if (!isRunning) return;
 
     isRunning = false;
+    appBody.classList.replace('bg-emerald-900', 'bg-slate-900');
     clearInterval(timerInterval);
     toggleText.textContent = 'Resume';
     pauseIcon.classList.add('hidden');
@@ -86,28 +92,34 @@ function resetTimer() {
 
 function handleTimerComplete() {
     pauseTimer();
-    // Play a gentle notification sound using Web Audio API
-    playNotificationRing();
+    // Play a gentle success sound using Web Audio API
+    playSuccessSound();
 }
 
-function playNotificationRing() {
+function playSuccessSound() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     
     const context = new AudioContext();
-    const osc = context.createOscillator();
-    const gainNode = context.createGain();
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+    
+    notes.forEach((freq, i) => {
+        const osc = context.createOscillator();
+        const gainNode = context.createGain();
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, context.currentTime); // A5 note
-    gainNode.gain.setValueAtTime(0.5, context.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 1.5);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, context.currentTime + i * 0.15);
+        
+        gainNode.gain.setValueAtTime(0, context.currentTime + i * 0.15);
+        gainNode.gain.linearRampToValueAtTime(0.3, context.currentTime + i * 0.15 + 0.05);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + i * 0.15 + 1);
 
-    osc.connect(gainNode);
-    gainNode.connect(context.destination);
+        osc.connect(gainNode);
+        gainNode.connect(context.destination);
 
-    osc.start();
-    osc.stop(context.currentTime + 1.5);
+        osc.start(context.currentTime + i * 0.15);
+        osc.stop(context.currentTime + i * 0.15 + 1.5);
+    });
 }
 
 // Event Listeners
@@ -120,6 +132,26 @@ toggleBtn.addEventListener('click', () => {
 });
 
 resetBtn.addEventListener('click', resetTimer);
+
+setTimeBtn.addEventListener('click', () => {
+    if (isRunning) return; // Prevent changing time while active
+
+    let newMinutes = 25;
+
+    // Use custom input if provided and > 0, otherwise fallback to preset dropdown
+    if (customTimeInput.value && parseInt(customTimeInput.value) > 0) {
+        newMinutes = parseInt(customTimeInput.value);
+    } else {
+        newMinutes = parseInt(presetTimeSelect.value);
+    }
+
+    POMODORO_TIME_SEC = newMinutes * 60;
+    timeRemaining = POMODORO_TIME_SEC;
+    updateTimeDisplay();
+    
+    // Clear custom input to reset UI state
+    customTimeInput.value = '';
+});
 
 // Initialize
 updateTimeDisplay();

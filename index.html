@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gray-900 text-white font-sans min-h-screen flex items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
+<body id="app-body" class="bg-slate-900 text-white font-sans min-h-screen flex items-center justify-center p-4 selection:bg-indigo-500 selection:text-white transition-colors duration-1000">
 
   <main class="w-full max-w-lg p-8 space-y-8 bg-gray-800/60 backdrop-blur-xl rounded-3xl shadow-2xl border border-gray-700/50 transition-all hover:shadow-indigo-500/10">
     
@@ -36,6 +36,29 @@
     </section>
 
     <div class="h-px w-full bg-gradient-to-r from-transparent via-gray-700 to-transparent"></div>
+
+    <!-- Duration Setting Area -->
+    <section class="flex flex-col items-center justify-center space-y-4 pt-4 pb-2">
+      <div class="flex flex-wrap items-center justify-center gap-3 bg-gray-900/50 p-2 rounded-2xl border border-gray-700 shadow-inner">
+        <div class="relative">
+          <input 
+            type="number" 
+            id="custom-time-input" 
+            placeholder="Min" 
+            min="1"
+            class="w-24 bg-gray-800 text-center text-white placeholder-gray-500 border border-gray-600 focus:outline-none focus:border-indigo-500 rounded-lg py-2 transition-all"
+          >
+        </div>
+        <span class="text-gray-400 font-medium text-sm">or</span>
+        <select id="preset-time-select" class="bg-gray-800 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer transition-all hover:bg-gray-700">
+          <option value="25">25 min (Focus)</option>
+          <option value="15">15 min (Short)</option>
+          <option value="50">50 min (Deep)</option>
+          <option value="5">5 min (Break)</option>
+        </select>
+        <button id="set-time-btn" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-400 text-white rounded-lg transition-all font-medium shadow-md hover:shadow-indigo-500/25 active:scale-95">Set</button>
+      </div>
+    </section>
 
     <!-- Pomodoro Timer Area -->
     <section class="flex flex-col items-center justify-center space-y-8 py-4">
